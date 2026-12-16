@@ -61,8 +61,15 @@ input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0
 .legal{position:relative;z-index:1;margin-top:18px;text-align:center;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .wrapc{display:flex;flex-direction:column;align-items:center;width:100%;padding-top:60px}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
-</style></head>
-<body><div class="scene"><div class="wrapc"><form class="card" id="f" autocomplete="on"><img class="seal" src="logo.png" alt="Board of Revenue Balochistan"><div class="org">Board of Revenue, Balochistan</div><h1>LRMIS-GIS Map Portal</h1><p class="sub">Land Revenue Management Information System</p><div class="rule"></div>
+</style><style>
+/* test banner */
+.mq{position:fixed;top:0;left:0;right:0;z-index:20;overflow:hidden;white-space:nowrap;background:rgba(16,42,51,.88);border-bottom:2px solid #e0a43a;color:#f3e6c4;font:600 15px/34px system-ui,'Segoe UI',sans-serif;letter-spacing:.04em}
+.mq span{display:inline-block;padding-left:100%;animation:mq 14s linear infinite}
+@keyframes mq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.mq span{animation:none;padding-left:0;display:block;text-align:center}}
+</style>
+</head>
+<body><div class="mq" role="marquee" aria-label="Laraib Khan"><span>Laraib Khan</span></div><div class="scene"><div class="wrapc"><form class="card" id="f" autocomplete="on"><img class="seal" src="logo.png" alt="Board of Revenue Balochistan"><div class="org">Board of Revenue, Balochistan</div><h1>LRMIS-GIS Map Portal</h1><p class="sub">Land Revenue Management Information System</p><div class="rule"></div>
 <label for="u">User name</label><div class="field"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="u" name="username" autocomplete="username" required autofocus></div>
 <label for="p">Password</label><div class="field"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" aria-label="Show password" data-eye><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <div class="hint" id="caps" hidden style="margin-top:4px;color:var(--accent-edge)">Caps Lock is on</div>
