@@ -1,0 +1,10 @@
+node_modules/
+.cloudflare/
+.wrangler/
+dist/
+.dev.vars
+.env
+.env.*
+seed/pack-initial.json
+seed/pack-initial.json.gz
+*.log

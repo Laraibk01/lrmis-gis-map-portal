@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · LRMIS-GIS Map Portal</title><link rel="icon" href="logo.png">
+<style>@import url("https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Nastaliq+Urdu&display=swap");
+:root{
+  --bg:#ebe3d5;--surface:#fffbf4;--surface-2:#f5eee2;--sunk:#e4d9c6;--ink:#1c2a2e;--muted:#5d6a69;--line:#d6cab6;--edge:#c2b196;
+  --primary:#0f6b7d;--primary-strong:#0b5664;--primary-soft:#d5ebee;--primary-edge:#07404b;--primary-top:#1a8597;
+  --header:#0c3a48;--header-2:#13566a;--header-ink:#f3f7f6;
+  --accent:#e3a53f;--accent-ink:#2a1700;--accent-soft:#f7e6c4;--accent-edge:#a8721c;--accent-top:#f6c766;
+  --danger:#b03a2e;--ok:#0b5664;--hi:rgba(255,255,255,.85);
+  --raise:inset 0 1px 0 var(--hi),0 2px 0 var(--edge),0 4px 10px rgba(30,40,40,.10);
+  --shadow:0 2px 5px rgba(30,40,40,.10),0 14px 34px rgba(30,40,40,.16);
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-brand:"Bitter",Georgia,serif;--f-ur:"Noto Nastaliq Urdu",serif;
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.5 var(--f-ui)}
+[hidden]{display:none!important}
+a{color:var(--primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* the killa grid, as in the app header */
+.grid-bg{background-color:var(--header);color:var(--header-ink);
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),
+  linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:110px 122px,110px 122px,22px 24.4px,22px 24.4px}
+.appbar{display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:3px solid var(--accent)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none;color:inherit}
+.brand img{width:42px;height:42px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.brand h1{margin:0;font:700 19px/1.1 var(--f-brand)}.brand p{margin:2px 0 0;font-size:11.5px;opacity:.75}
+.appbar .sp{flex:1}
+.who{font-size:12.5px;opacity:.85;text-align:right;line-height:1.3}.who b{display:block;font-size:13.5px;opacity:1}
+/* buttons, raised like the app */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:7px;font:600 14px/1.2 var(--f-ui);cursor:pointer;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));color:var(--ink);border:1px solid var(--line);border-bottom-color:var(--edge);box-shadow:var(--raise);transition:transform .06s,box-shadow .06s,filter .15s}
+.btn:hover{filter:brightness(1.03);border-color:var(--edge)}.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.btn.primary{background:linear-gradient(180deg,var(--primary-top),var(--primary) 55%,var(--primary-strong));border-color:var(--primary-edge);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 var(--primary-edge),0 6px 14px rgba(11,86,100,.25)}
+.btn.primary:hover{filter:brightness(1.07)}.btn.primary:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.btn.accent{background:linear-gradient(180deg,var(--accent-top),var(--accent) 55%,#cd8a22);border-color:var(--accent-edge);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--accent-edge),0 6px 14px rgba(168,114,28,.22)}
+.btn.small{padding:5px 11px;font-size:13px}.btn.danger{color:var(--danger)}
+.appbar .btn{background:rgba(255,255,255,.08);color:var(--header-ink);border:1px solid rgba(255,255,255,.22);box-shadow:none;text-shadow:none}
+.appbar .btn:hover{background:rgba(255,255,255,.16)}
+/* forms */
+label{display:block;font-weight:600;font-size:13px;margin:14px 0 5px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);box-shadow:inset 0 1px 2px rgba(30,40,40,.06)}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,107,125,.18)}
+.field{position:relative}.field input{padding-left:38px;padding-right:40px}.field>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.full{width:100%;margin-top:20px;padding:11px 16px;font-size:15px}
+.msg{margin-top:12px;font-size:13px;min-height:1.2em}.msg.bad{color:var(--danger)}.msg.ok{color:var(--ok)}
+.hint{font-size:12.5px;color:var(--muted)}
+/* sign-in style pages: the valley at dusk, with the form in the middle */
+.scene{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:#06222c url(bg.svg) center bottom/cover no-repeat;position:relative}
+.scene::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(6,34,44,.15),rgba(6,34,44,.55) 75%)}
+.card{position:relative;z-index:1;width:100%;max-width:410px;padding:30px 32px 26px;border-radius:20px;color:var(--ink);
+  background:rgba(255,251,244,.88);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 30px 80px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.6) inset;animation:rise .5s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card .seal{display:block;width:84px;height:84px;margin:-74px auto 10px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 0 0 5px rgba(227,165,63,.9),0 12px 30px rgba(0,0,0,.35)}
+.card .org{text-align:center;font-weight:700;letter-spacing:.9px;font-size:11.5px;text-transform:uppercase;color:var(--primary-strong)}
+.card h1{text-align:center;font:700 25px/1.2 var(--f-brand);margin:4px 0 2px;color:var(--header)}
+.card .sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 6px}
+.card .rule{height:3px;width:56px;margin:12px auto 4px;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+.card h2{font:700 17px/1.2 var(--f-brand);margin:14px 0 0;color:var(--header);text-align:center}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);cursor:pointer;padding:6px;border-radius:6px}.pw-eye:hover{color:var(--primary)}
+.foot{margin-top:18px;font-size:12.5px;color:var(--muted);text-align:center}
+.legal{position:relative;z-index:1;margin-top:18px;text-align:center;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wrapc{display:flex;flex-direction:column;align-items:center;width:100%}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+
+body{background:var(--bg)}
+.appbar{position:sticky;top:0;z-index:20}
+main{max-width:1240px;margin:22px auto 48px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;position:relative;overflow:hidden;box-shadow:0 1px 2px rgba(30,40,40,.06)}
+.stat b{display:block;font:700 28px/1.1 var(--f-brand);color:var(--header)}.stat span{font-size:12.5px;color:var(--muted)}
+.stat i{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:18px;background:var(--primary-soft)}
+.stat.acc i{background:var(--accent-soft)}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);padding:0 4px}
+.tab{border:0;background:transparent;font:600 14.5px var(--f-ui);color:var(--muted);padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;position:relative;top:2px;border-bottom:3px solid transparent;display:flex;gap:8px;align-items:center}
+.tab:hover{color:var(--ink)}.tab.on{color:var(--header);border-bottom-color:var(--accent);background:var(--surface)}
+.tab .n{font-size:11.5px;background:var(--sunk);color:var(--ink);border-radius:99px;padding:0 7px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 1px 2px rgba(30,40,40,.06);min-width:0}
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.ph h2{margin:0;font:700 17px/1.2 var(--f-brand);color:var(--header)}.ph .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;background:var(--surface-2);position:sticky;top:0}
+tbody tr:hover td{background:#fff}
+tr.off td{opacity:.55}
+.person{display:flex;align-items:center;gap:10px}.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px;color:#fff;background:var(--primary)}
+.av.admin{background:var(--header)}.av.tehsildar{background:#b27c1f}.av.patwari{background:#2d5f9a}
+.person small{display:block;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--primary-soft);color:var(--primary-strong)}
+.tag.admin{background:var(--header);color:#fff}.tag.tehsildar{background:var(--accent-soft);color:#7a4c00}.tag.patwari{background:#e3ecf8;color:#1d4e89}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2e9d5b;margin-right:6px}.dot.off{background:#b9b1a3}
+.ptags{display:flex;flex-wrap:wrap;gap:4px}.ptag{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--surface-2);color:#3d4d42;border:1px solid var(--line)}
+.acts{white-space:nowrap;text-align:right}
+.filters{display:grid;grid-template-columns:1.2fr 1fr .8fr .8fr 1.4fr auto;gap:10px;align-items:end;margin-bottom:12px}
+.filters label{margin:0 0 4px;font-size:12px;color:var(--muted)}
+.filters input,.filters select{padding:8px 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font:600 12.5px var(--f-ui);cursor:pointer;color:var(--ink)}.chip.on{background:var(--header);border-color:var(--header);color:#fff}
+.sumrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 12px}
+.sum{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;background:#fff}.sum b{font:700 20px var(--f-brand);color:var(--header)}.sum span{display:block;font-size:12px;color:var(--muted)}
+.log{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.what{display:inline-flex;align-items:center;gap:6px;font-weight:600}.what i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;background:var(--surface-2)}
+.what.signin i{background:#e3ecf8}.what.maps i{background:var(--accent-soft)}.what.edits i{background:var(--primary-soft)}.what.users i{background:#efe3f5}.what.bad{color:var(--danger)}.what.bad i{background:#fbe0dc}
+.ip{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+.more{display:flex;justify-content:center;padding:12px}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}.grid label{margin:0 0 5px}
+.wards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px 10px;max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:#fff}
+.wards label,.perms label{display:flex;gap:6px;align-items:center;font-weight:500;margin:0}.wards input,.perms input{width:auto;accent-color:var(--primary);box-shadow:none}
+.perms{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;background:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(720px,95vw);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}dialog::backdrop{background:rgba(12,58,72,.5);backdrop-filter:blur(2px)}
+.dh{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:18px 18px 0 0}.dh h3{margin:0;font:700 18px var(--f-brand);color:var(--header)}.dh .sp{flex:1}
+.db{padding:6px 22px 20px;max-height:72vh;overflow:auto}
+.x{border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--muted)}
+#mx td,#mx th{text-align:center}#mx td:first-child,#mx th:first-child{text-align:left}.yes{color:var(--primary);font-weight:800;font-size:15px}.no{color:#c9bfae}
+.steps{margin:0 0 6px;padding-left:20px;color:var(--ink);font-size:13.5px}.steps li{margin:3px 0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}.grid3 label{margin:0 0 5px;font-size:12.5px}
+.chk{display:flex;gap:7px;align-items:center;font-weight:500;margin:0}.chk input{width:auto}
+.warn{background:#fff6e5;border:1px solid #f0d49c;border-radius:8px;padding:8px 12px;margin:10px 0 0}
+.h3{font:700 15px var(--f-brand);color:var(--header);margin:20px 0 8px}
+.dct input{padding:5px 6px;font-size:12.5px;min-width:70px}.dct td:first-child input{min-width:260px}.dct th{font-size:10.5px;white-space:normal;text-align:center}
+.dropzone{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px dashed var(--edge);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s;margin-top:8px}
+.dropzone:hover,.dropzone.drag{border-color:var(--primary);background:var(--primary-soft)}
+.dropzone input[type=file]{display:none}
+.dz-icon{width:40px;height:40px;border-radius:10px;background:var(--primary-soft);color:var(--primary-strong);display:grid;place-items:center;font-size:20px;flex:none}
+.dz-meta{flex:1;min-width:0}.dz-meta b{display:block;color:var(--header);font-size:14px}.dz-meta small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prog{margin-top:10px;background:var(--sunk);border-radius:99px;height:8px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .2s}
+.r2bar{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);margin:0 0 16px;flex-wrap:wrap}
+.r2bar .prog{flex:1;min-width:160px;margin:0;height:9px}
+.wtools{display:flex;gap:8px;align-items:center;margin:0 0 6px;flex-wrap:wrap}
+.wtools input[type=search]{flex:1;min-width:160px;padding:6px 10px;font-size:13px}
+.pw-meter{display:flex;gap:4px;margin-top:6px}.pw-meter i{flex:1;height:4px;border-radius:4px;background:var(--sunk);transition:background .15s}
+.pw-meter.s1 i:nth-child(1){background:var(--danger)}.pw-meter.s2 i:nth-child(-n+2){background:var(--accent)}.pw-meter.s3 i{background:#2e9d5b}
+.pw-rules{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:4px}.pw-rules span.ok{color:#0b5664;font-weight:600}
+@media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.sumrow{grid-template-columns:1fr 1fr}.grid,.perms,.grid3{grid-template-columns:1fr}.appbar{flex-wrap:wrap;padding:10px 14px;gap:10px}.tabs{overflow-x:auto;flex-wrap:nowrap}.tab{white-space:nowrap;flex:none}.dropzone{flex-wrap:wrap}.r2bar{flex-direction:column;align-items:stretch}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.filters,.sumrow{grid-template-columns:1fr}}
+</style>
+<script src="admin-gis-wasm.js" defer></script>
+</head>
+<body>
+<header class="appbar grid-bg"><a class="brand" href="./"><img src="logo.png" alt=""><div><h1>LRMIS-GIS Map Portal</h1><p>Admin portal · users, access and activity</p></div></a><span class="sp"></span>
+<div class="who" id="who"></div><a class="btn small" href="./">Back to the map</a><a class="btn small" href="account">Password</a><a class="btn small" href="logout">Sign out</a></header>
+<main>
+<section class="stats" id="stats"></section>
+<nav class="tabs" role="tablist">
+  <button class="tab on" data-tab="users" role="tab">👥 Users <span class="n" id="nUsers"></span></button>
+  <button class="tab" data-tab="log" role="tab">📋 Activity record</button>
+  <button class="tab" data-tab="roles" role="tab">🔐 Roles and access</button>
+  <button class="tab" data-tab="gis" role="tab">🗺️ GIS data and DC rates</button>
+</nav>
+
+<section class="panel" id="t-users">
+  <div class="ph"><h2>Users</h2><input id="uq" placeholder="Search name, user name or ward" style="max-width:280px"><span class="sp"></span><button class="btn accent" id="addBtn" type="button">+ Add user</button></div>
+  <div style="overflow:auto"><table><thead><tr><th>User</th><th>Role</th><th>Can do</th><th>Wards</th><th>Maps</th><th>Last sign-in</th><th></th></tr></thead><tbody id="ut"></tbody></table></div>
+</section>
+
+<section class="panel" id="t-log" hidden>
+  <div class="ph"><h2>Activity record</h2><span class="hint" id="logInfo"></span><span class="sp"></span><a class="btn small" id="csv" href="#">⬇ Download (Excel / CSV)</a></div>
+  <div class="chips" id="kinds">
+    <button class="chip on" data-kind="">Everything</button><button class="chip" data-kind="signin">Sign-ins</button><button class="chip" data-kind="maps">Maps</button>
+    <button class="chip" data-kind="edits">Map data changes</button><button class="chip" data-kind="users">User changes</button><button class="chip" data-kind="login-failed">Wrong passwords</button>
+  </div>
+  <div class="filters">
+    <div><label>Person</label><select id="fUser"><option value="">Everyone</option></select></div>
+    <div><label>Quick dates</label><select id="fQuick"><option value="">Any time</option><option value="0">Today</option><option value="1">Yesterday and today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+    <div><label>From</label><input type="date" id="fFrom"></div>
+    <div><label>To</label><input type="date" id="fTo"></div>
+    <div><label>Search</label><input id="fQ" placeholder="Map No., khasra, ward, IP…"></div>
+    <div><button class="btn small" id="fClear" type="button">Clear</button></div>
+  </div>
+  <div class="sumrow" id="sum"></div>
+  <div class="log"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Detail</th><th>Computer</th></tr></thead><tbody id="lt"></tbody></table></div>
+  <div class="more" id="more" hidden><button class="btn small" type="button">Show more</button></div>
+</section>
+
+<section class="panel" id="t-gis" hidden>
+  <div class="ph"><h2>Update GIS data</h2><span class="hint" id="gisInfo"></span></div>
+  <div class="r2bar" id="r2Bar" hidden>
+    <div><b style="color:var(--header);font-size:13.5px">Cloudflare R2 PDF Archive (Free Tier)</b><div class="hint" id="r2Text">Checking storage…</div></div>
+    <div class="prog"><i id="r2Fill"></i></div>
+  </div>
+  <ol class="steps">
+    <li><b>Choose or drop the file.</b> A <b>.zip</b> of a File Geodatabase (the .gdb folder) or of a shapefile (.shp, .shx, .dbf, .prj together), or a .geojson / .gpkg / .kml file.</li>
+    <li><b>Pick the layer and say what it holds</b>: khasras (parcels), ward / mouza boundary, or roads and streets.</li>
+    <li><b>Match the fields</b> (which column has the khasra number, the ward name …) and press <b>Update</b>.</li>
+  </ol>
+  <label class="dropzone" id="gDrop" for="gFile">
+    <input type="file" id="gFile" accept=".zip,.geojson,.json,.gpkg,.kml">
+    <span class="dz-icon">📁</span>
+    <span class="dz-meta"><b id="gFileName">Click or drag &amp; drop a GIS file here</b><small id="gFileHint">Supports .zip (.gdb or .shp), .gpkg, .geojson, .kml — processed securely in your browser</small></span>
+    <button class="btn primary" id="gUp" type="button">⬆ Read the file</button>
+  </label>
+  <div class="prog" id="gProgBox" hidden><i id="gProgFill"></i></div>
+  <div class="msg" id="gMsg"></div>
+  <form id="gForm" hidden style="margin-top:14px">
+    <div class="grid3">
+      <div><label>Layer</label><select id="gLayer"></select></div>
+      <div><label>This layer holds</label><select id="gWhat"><option value="parcels">Khasras (parcels)</option><option value="boundary">Ward / mouza boundary</option><option value="roads">Roads and streets (lines)</option></select></div>
+      <div class="f-area"><label>For which ward / mouza</label><select id="gArea"></select></div>
+      <div class="f-area"><label>…or take the ward name from this field</label><select id="gAreaF" class="fsel"></select></div>
+      <div class="f-par"><label>Khasra number field</label><select id="gKh" class="fsel"></select></div>
+      <div class="f-par"><label>Road field (optional)</label><select id="gRoadF" class="fsel"></select></div>
+      <div class="f-par"><label>Road name field (optional)</label><select id="gRoadN" class="fsel"></select></div>
+      <div class="f-road"><label>Road name field</label><select id="gName" class="fsel"></select></div>
+      <div class="f-road"><label>Road type</label><select id="gCls"><option value="0">Major road</option><option value="1">Minor road</option><option value="2" selected>Street</option></select></div>
+      <div class="f-road"><label>…or take the type from this field</label><select id="gClsF" class="fsel"></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label class="chk f-par"><input type="checkbox" id="gBnd" checked> Also redraw the ward boundary around the new khasras</label>
+      <label class="chk f-road"><input type="checkbox" id="gRepl"> Remove the old lines of this type first</label>
+      <label class="chk"><input type="checkbox" id="gNew"> Add new wards / mouzas if the name is not in the system</label>
+    </div>
+    <p class="hint warn f-par">The ward's old khasras are replaced by the new ones. Khasra edits made in the app for that ward are removed (they were made on the old khasras). Maps already made stay in the register.</p>
+    <div class="row"><button class="btn accent" type="submit" id="gApply">Update</button><span class="msg" id="gRes"></span></div>
+  </form>
+  <h3 class="h3">Wards and mouzas in the system</h3>
+  <div class="log" style="max-height:360px"><table><thead><tr><th>Ward / mouza</th><th>Type</th><th>Khasras</th><th>Road land</th><th>Boundary</th><th>DC rates</th><th></th></tr></thead><tbody id="gAreas"></tbody></table></div>
+  <h3 class="h3">Updates made</h3>
+  <div class="log" style="max-height:240px"><table><thead><tr><th>When</th><th>Who</th><th>What</th><th>Result</th></tr></thead><tbody id="gHist"></tbody></table></div>
+</section>
+<dialog id="dcDlg"><form id="dcForm" method="dialog">
+  <div class="dh"><h3 id="dcTitle">DC rates</h3><span class="sp"></span><button class="x" value="cancel" formnovalidate aria-label="Close">✕</button></div>
+  <div class="db">
+    <label>Heading (e.g. Halqa / Tehsil)</label><input id="dcC">
+    <div style="overflow:auto;margin-top:10px"><table class="dct"><thead><tr id="dcHead"></tr></thead><tbody id="dcBody"></tbody></table></div>
+    <div class="row"><button class="btn small" type="button" id="dcAdd">+ Add a location</button><span class="sp"></span><button class="btn primary" value="save" type="submit">Save DC rates</button><span class="msg bad" id="dcMsg"></span></div>
+  </div></form></dialog>
+
+<section class="panel" id="t-roles" hidden>
+  <div class="ph"><h2>Roles and access</h2><span class="sp"></span><input id="newRole" placeholder="New role, e.g. Sub-Registrar" style="max-width:260px"><button class="btn accent" id="addRole" type="button">+ Add role</button></div>
+  <p class="hint" style="margin:-6px 0 12px">Tick what each role can do. A change is saved at once and applies to everyone with that role (unless their own ticks were changed). Admin can always do everything.</p>
+  <div style="overflow:auto"><table id="mx"></table></div><span class="msg bad" id="rm"></span>
+</section>
+</main>
+
+<dialog id="dlg"><form id="uf" method="dialog">
+  <div class="dh"><h3 id="dTitle">Add a user</h3><span class="sp"></span><button class="x" value="cancel" formnovalidate aria-label="Close">✕</button></div>
+  <div class="db">
+    <div class="grid">
+      <div><label>Full name</label><input name="name" required></div>
+      <div><label>Designation</label><input name="designation" list="desigs" placeholder="e.g. Assistant Director (GIS)"></div>
+      <div><label>User name</label><input name="username" required pattern="[a-zA-Z0-9._-]{3,32}" placeholder="no spaces"></div>
+      <div><label>Role</label><select name="role" id="role"></select></div>
+      <div><label id="pwLbl">First password</label><input name="password" id="uPw" minlength="8" autocomplete="new-password" placeholder="they change it at first sign-in">
+        <div class="pw-meter" id="uPwMeter"><i></i><i></i><i></i></div>
+        <div class="pw-rules" id="uPwRules"><span data-r="len">8+ chars</span><span data-r="let">Letter</span><span data-r="num">Number</span></div>
+      </div>
+    </div>
+<datalist id="desigs"><option>Assistant Director (GIS)</option><option>GIS Operator</option><option>Data Entry Operator</option><option>Patwari</option><option>Qanungo</option><option>Naib Tehsildar</option><option>Tehsildar</option><option>Sub-Registrar</option><option>Registrar</option><option>Assistant Commissioner</option><option>Deputy Commissioner</option><option>Programmer</option></datalist>
+    <label style="margin-top:14px">Wards and mouzas <span class="hint" id="wCount"></span></label>
+    <div class="wtools">
+      <label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:600"><input type="checkbox" id="allW" style="width:auto"> All wards</label>
+      <input type="search" id="wSearch" placeholder="Filter wards…">
+      <button class="btn small" type="button" id="wSelAll">Select shown</button>
+      <button class="btn small" type="button" id="wClrAll">Clear</button>
+    </div>
+    <div class="wards" id="wards"></div>
+    <label style="margin-top:14px">What this user can do <span class="hint">(ticks come from the role; change them for this person if needed)</span></label>
+    <div class="perms" id="perms"></div>
+    <div class="row"><button class="btn primary" value="save" type="submit" id="saveBtn">Add user</button><button class="btn" value="cancel" formnovalidate>Cancel</button><span class="msg bad" id="em"></span></div>
+  </div></form></dialog>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const api = async (url, method = 'GET', body) => { const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-KMS': '1' }, body: body ? JSON.stringify(body) : undefined }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.statusText); return j; };
+const SHORT = { make: 'Make maps', edit: 'Change khasras', digitize: 'Digitize', names: 'Road names', verify: 'Verify', delMap: 'Delete maps', audit: 'Activity', data: 'GIS & DC rates', users: 'Users' };
+const ICON = { login: '🔓', logout: '🚪', 'login-failed': '⛔', 'password-changed': '🔑', setup: '⭐', 'map-made': '🗺️', 'map-updated': '🗺️', 'map-verified': '✅', 'map-deleted': '🗑️', 'pdf-saved': '📄', 'khasra-edit': '✂️', digitize: '✏️', 'data-deleted': '↩️', 'road-names': '🛣️', 'data-import': '🛰️', 'dc-changed': '💰', 'user-added': '➕', 'user-changed': '👤', 'role-added': '🔐', 'role-changed': '🔐', 'role-removed': '🔐', 'all-edits-cleared': '🧹', 'log-exported': '⬇️' };
+const GROUP = { login: 'signin', logout: 'signin', 'login-failed': 'bad', 'password-changed': 'signin', setup: 'users', 'map-made': 'maps', 'map-updated': 'maps', 'map-verified': 'maps', 'map-deleted': 'maps', 'pdf-saved': 'maps', 'khasra-edit': 'edits', digitize: 'edits', 'data-deleted': 'edits', 'road-names': 'edits', 'data-import': 'edits', 'dc-changed': 'edits', 'all-edits-cleared': 'edits', 'user-added': 'users', 'user-changed': 'users', 'role-added': 'users', 'role-changed': 'users', 'role-removed': 'users' };
+const ini = n => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const ago = t => { if (!t) return '—'; const s = (Date.now() - new Date(t)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago'; if (s < 172800) return 'yesterday'; return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+let META, USERS = [], EDIT = null, LOG = { offset: 0, kind: '' };
+
+/* ---------- tabs ---------- */
+function tab(name) { $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name)); ['users', 'log', 'roles', 'gis'].forEach(n => { $('#t-' + n).hidden = n !== name; }); if (name === 'log') loadLog(true); if (name === 'gis') loadGis(); }
+$$('.tab').forEach(t => t.addEventListener('click', () => tab(t.dataset.tab)));
+
+async function load() {
+  META = await api('api/admin/meta');
+  $('#who').innerHTML = `<b>${esc(META.me.name)}</b>${esc(META.me.designation || META.me.roleName)}`;
+  const S = META.stats;
+  $('#stats').innerHTML = [['👥', 'Active users', S.users], ['🗺️', 'Maps made', S.maps, 'acc'], ['📅', 'Made today', S.today], ['✅', 'Verified', S.verified, 'acc'], ['✏️', 'Wards with edits', S.edited]].map(([i, t, n, c]) => `<div class="stat ${c || ''}"><i>${i}</i><b>${n}</b><span>${t}</span></div>`).join('');
+  if (META.storage) {
+    const mb = (META.storage.pdfBytes / 1048576).toFixed(1), capGb = (META.storage.pdfLimitBytes / 1073741824).toFixed(1);
+    const pct = Math.min(100, (META.storage.pdfBytes / META.storage.pdfLimitBytes) * 100);
+    $('#r2Bar').hidden = false;
+    $('#r2Text').textContent = `${META.storage.pdfCount} saved PDFs · ${mb} MB used of ${capGb} GB free allowance (${pct.toFixed(1)}%)`;
+    $('#r2Fill').style.width = Math.max(pct, META.storage.pdfCount ? 2 : 0) + '%';
+  }
+
+  await roles();
+  $('#fUser').innerHTML = '<option value="">Everyone</option>' + META.people.map(p => `<option value="${esc(p.username)}">${esc(p.name)}${p.designation ? ' · ' + esc(p.designation) : ''} (${esc(p.username)})</option>`).join('');
+  const canUsers = META.me.perms.includes('users'), canLog = META.me.perms.includes('audit');
+  const canData = META.me.perms.includes('data');
+  $('[data-tab=users]').hidden = !canUsers; $('[data-tab=roles]').hidden = !canUsers; $('[data-tab=log]').hidden = !canLog; $('[data-tab=gis]').hidden = !canData;
+  if (canUsers) { await users(); tab('users'); } else if (canLog) tab('log'); else if (canData) tab('gis');
+}
+
+/* ---------- users ---------- */
+/* ---------- roles: editable ticks, add, rename, remove ---------- */
+let ROLES_L = [];
+async function roles() {
+  ROLES_L = await api('api/admin/roles');
+  META.roles = Object.fromEntries(ROLES_L.map(r => [r.key, r.name])); META.rolePerms = Object.fromEntries(ROLES_L.map(r => [r.key, r.perms]));
+  const keep = $('#role').value; $('#role').innerHTML = ROLES_L.map(r => `<option value="${esc(r.key)}">${esc(r.name)}</option>`).join(''); if (keep) $('#role').value = keep;
+  $('#mx').innerHTML = '<thead><tr><th>Can do</th>' + ROLES_L.map(r => `<th><div style="display:flex;flex-direction:column;align-items:center;gap:3px"><span>${esc(r.name)}</span><span class="hint" style="text-transform:none;letter-spacing:0">${r.users} user${r.users === 1 ? '' : 's'}</span>${r.key === 'admin' ? '' : `<span style="display:flex;gap:4px"><button class="btn small" data-rren="${esc(r.key)}" title="Rename">✎</button><button class="btn small danger" data-rdel="${esc(r.key)}" title="Remove">✕</button></span>`}</div></th>`).join('') + '</tr></thead><tbody>'
+    + Object.entries(META.perms).map(([k, v]) => `<tr><td>${esc(v)}</td>` + ROLES_L.map(r => `<td><input type="checkbox" data-rk="${esc(r.key)}" data-p="${k}"${r.perms.includes(k) ? ' checked' : ''}${r.key === 'admin' || k === 'users' ? ' disabled' : ''} style="width:18px;height:18px;accent-color:var(--primary)"></td>`).join('') + '</tr>').join('')
+    + '<tr><td>Open the map and see khasras (in their wards)</td>' + ROLES_L.map(() => '<td class="yes">✓</td>').join('') + '</tr></tbody>';
+}
+$('#mx').addEventListener('change', async e => {
+  const c = e.target.closest('[data-rk]'); if (!c) return;
+  const perms = $$(`#mx [data-rk="${c.dataset.rk}"]`).filter(x => x.checked).map(x => x.dataset.p);
+  try { await api('api/admin/roles/' + c.dataset.rk, 'PUT', { perms }); $('#rm').textContent = ''; await roles(); await users(); toast('Saved.'); } catch (err) { $('#rm').textContent = err.message; }
+});
+$('#mx').addEventListener('click', async e => {
+  const rn = e.target.closest('[data-rren]'), rd = e.target.closest('[data-rdel]');
+  try {
+    if (rn) { const r = ROLES_L.find(x => x.key === rn.dataset.rren); const n = prompt('New name for this role', r.name); if (n && n.trim()) { await api('api/admin/roles/' + r.key, 'PUT', { name: n.trim() }); await roles(); await users(); } }
+    if (rd) { const r = ROLES_L.find(x => x.key === rd.dataset.rdel); if (confirm(`Remove the role "${r.name}"?`)) { await api('api/admin/roles/' + r.key, 'DELETE'); await roles(); } }
+    $('#rm').textContent = '';
+  } catch (err) { $('#rm').textContent = err.message; }
+});
+$('#addRole').addEventListener('click', async () => {
+  const n = $('#newRole').value.trim(); if (!n) { $('#newRole').focus(); return; }
+  try { await api('api/admin/roles', 'POST', { name: n, perms: [] }); $('#newRole').value = ''; await roles(); toast(`Role "${n}" added. Now tick what it can do.`); } catch (err) { $('#rm').textContent = err.message; }
+});
+
+async function users() {
+  USERS = await api('api/admin/users'); $('#nUsers').textContent = USERS.length; drawUsers();
+}
+function drawUsers() {
+  const q = $('#uq').value.trim().toLowerCase();
+  const l = USERS.filter(u => !q || `${u.name} ${u.username} ${u.designation} ${u.wards.join(' ')} ${u.roleName}`.toLowerCase().includes(q));
+  $('#ut').innerHTML = l.map(u => `<tr class="${u.disabled ? 'off' : ''}">
+    <td><div class="person"><span class="av ${u.role}">${esc(ini(u.name))}</span><div><b>${esc(u.name)}</b><small>${u.designation ? esc(u.designation) + ' · ' : ''}${esc(u.username)}${u.mustChange ? ' · must change password' : ''}</small></div></div></td>
+    <td><span class="tag ${u.role}">${esc(u.roleName || META.roles[u.role] || u.role)}</span>${u.custom ? '<div class="hint">changed for this user</div>' : ''}</td>
+    <td><div class="ptags">${u.perms.length ? u.perms.map(k => `<span class="ptag">${esc(SHORT[k] || k)}</span>`).join('') : '<span class="hint">Only view</span>'}</div></td>
+    <td>${u.wards.includes('*') ? 'All' : esc(u.wards.join(', '))}</td><td>${u.maps || 0}</td>
+    <td><span class="dot ${u.disabled || !u.lastLogin ? 'off' : ''}"></span>${u.disabled ? 'Switched off' : u.lastLogin ? esc(ago(u.lastLogin)) : 'Never'}</td>
+    <td class="acts"><button class="btn small" data-log="${esc(u.username)}" title="See what this user did">📋 Activity</button> <button class="btn small" data-edit="${u.id}">Change</button> <button class="btn small ${u.disabled ? '' : 'danger'}" data-off="${u.id}">${u.disabled ? 'Switch on' : 'Switch off'}</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">No user matches.</td></tr>';
+}
+$('#uq').addEventListener('input', drawUsers);
+
+/* the add / change form */
+const permBoxes = (sel, role) => { $('#perms').innerHTML = Object.entries(META.perms).filter(([k]) => k !== 'users' || role === 'admin').map(([k, v]) => `<label><input type="checkbox" value="${k}"${sel.includes(k) ? ' checked' : ''}${role === 'admin' ? ' disabled' : ''}> ${esc(v)}</label>`).join(''); };
+const wardBoxes = sel => { $('#wards').innerHTML = META.wards.map(w => `<label data-wn="${esc(w.toLowerCase())}"><input type="checkbox" value="${esc(w)}"${sel.includes(w) ? ' checked' : ''}> ${esc(w)}</label>`).join(''); updateWardCount(); };
+function updateWardCount() { const n = $$('#wards input:checked').length; $('#wCount').textContent = $('#allW').checked ? '(All selected)' : n ? `(${n} selected)` : '(none selected)'; }
+function wardsState() { const adm = $('#role').value === 'admin'; $('#allW').disabled = adm; if (adm) $('#allW').checked = true; $('#wards').style.opacity = $('#allW').checked ? .45 : 1; $$('#wards input').forEach(i => { i.disabled = $('#allW').checked; }); $('#wSearch').disabled = $('#allW').checked; $('#wSelAll').disabled = $('#allW').checked; $('#wClrAll').disabled = $('#allW').checked; updateWardCount(); }
+$('#allW').addEventListener('change', wardsState);
+$('#wards').addEventListener('change', updateWardCount);
+$('#wSearch').addEventListener('input', () => { const q = $('#wSearch').value.trim().toLowerCase(); $$('#wards label').forEach(l => { l.hidden = !!q && !l.dataset.wn.includes(q); }); });
+$('#wSelAll').addEventListener('click', () => { $$('#wards label:not([hidden]) input').forEach(i => { i.checked = true; }); updateWardCount(); });
+$('#wClrAll').addEventListener('click', () => { $$('#wards input').forEach(i => { i.checked = false; }); updateWardCount(); });
+function checkPwMeter(val) {
+  const hasLen = val.length >= 8, hasLet = /[A-Za-z]/.test(val), hasNum = /\d/.test(val);
+  const score = !val ? 0 : (hasLen && hasLet && hasNum ? (val.length >= 12 ? 3 : 2) : 1);
+  $('#uPwMeter').className = 'pw-meter' + (score ? ' s' + score : '');
+  $('#uPwRules [data-r="len"]').classList.toggle('ok', hasLen);
+  $('#uPwRules [data-r="let"]').classList.toggle('ok', hasLet);
+  $('#uPwRules [data-r="num"]').classList.toggle('ok', hasNum);
+}
+$('#uPw').addEventListener('input', () => checkPwMeter($('#uPw').value));
+$('#role').addEventListener('change', () => { wardsState(); permBoxes(META.rolePerms[$('#role').value] || [], $('#role').value); });
+function openForm(u) {
+  EDIT = u || null; const f = $('#uf');
+  $('#dTitle').textContent = u ? `Change ${u.name}` : 'Add a user'; $('#saveBtn').textContent = u ? 'Save changes' : 'Add user';
+  f.designation.value = u ? (u.designation || '') : '';
+  f.name.value = u ? u.name : ''; f.username.value = u ? u.username : ''; f.username.disabled = !!u; f.role.value = u ? u.role : 'patwari'; f.password.value = ''; checkPwMeter('');
+  f.password.required = !u; $('#pwLbl').textContent = u ? 'New password (leave empty to keep)' : 'First password';
+  $('#wSearch').value = ''; $('#allW').checked = u ? u.wards.includes('*') : false; wardBoxes(u ? u.wards : []); permBoxes(u ? u.perms : META.rolePerms.patwari, f.role.value); wardsState();
+  $('#em').textContent = ''; $('#dlg').showModal(); setTimeout(() => (u ? f.role : f.name).focus(), 30);
+}
+$('#addBtn').addEventListener('click', () => openForm());
+$('#uf').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault(); const f = e.target;
+  const b = { name: f.name.value, designation: f.designation.value, role: f.role.value, wards: $('#allW').checked ? ['*'] : $$('#wards input:checked').map(i => i.value), perms: $$('#perms input:checked').map(i => i.value) };
+  if (f.password.value) b.password = f.password.value;
+  try {
+    if (EDIT) await api('api/admin/users/' + EDIT.id, 'PUT', b); else await api('api/admin/users', 'POST', { ...b, username: f.username.value });
+    $('#dlg').close(); await users(); toast(EDIT ? 'Saved.' : 'User added. Give them the user name and first password.');
+  } catch (err) { $('#em').textContent = err.message; }
+});
+document.addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), off = e.target.closest('[data-off]'), lg = e.target.closest('[data-log]');
+  if (ed) openForm(USERS.find(x => x.id === ed.dataset.edit));
+  if (off) { const u = USERS.find(x => x.id === off.dataset.off); if (!u.disabled && !confirm(`Switch off ${u.name}? They are signed out at once and cannot sign in until switched on again.`)) return; try { await api('api/admin/users/' + u.id, 'PUT', { disabled: !u.disabled }); users(); } catch (err) { alert(err.message); } }
+  if (lg) { $('#fUser').value = lg.dataset.log; tab('log'); }
+});
+
+/* ---------- activity record ---------- */
+const params = () => { const q = new URLSearchParams(); if ($('#fUser').value) q.set('user', $('#fUser').value); if (LOG.kind) q.set('kind', LOG.kind); if ($('#fFrom').value) q.set('from', $('#fFrom').value); if ($('#fTo').value) q.set('to', $('#fTo').value); if ($('#fQ').value.trim()) q.set('q', $('#fQ').value.trim()); return q; };
+async function loadLog(reset) {
+  if (reset) { LOG.offset = 0; $('#lt').innerHTML = ''; }
+  const q = params(); q.set('offset', LOG.offset); q.set('limit', 100);
+  const r = await api('api/admin/audit?' + q);
+  $('#csv').href = 'api/admin/audit.csv?' + params();
+  const person = META.people.find(p => p.username === $('#fUser').value);
+  $('#logInfo').textContent = `${r.total.toLocaleString()} ${r.total === 1 ? 'entry' : 'entries'}${person ? ' for ' + person.name : ''}`;
+  $('#sum').innerHTML = [['Sign-ins', r.sum.signin], ['Maps made', r.sum.maps], ['Map data changes', r.sum.edits], ['Wrong passwords', r.sum.failed]].map(([t, n]) => `<div class="sum"><b>${n}</b><span>${t}</span></div>`).join('');
+  $('#lt').insertAdjacentHTML('beforeend', r.rows.map(a => {
+    const g = GROUP[a.action] || ''; const d = new Date(a.t);
+    return `<tr><td style="white-space:nowrap"><b>${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</b> ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}<div class="hint">${esc(ago(a.t))}</div></td>
+      <td><div class="person"><span class="av ${a.role}">${esc(ini(a.name || a.user))}</span><div><b>${esc(a.name || a.user)}</b><small>${a.desig ? esc(a.desig) + ' · ' : ''}${a.role ? esc(META.roles[a.role] || a.role) : esc(a.user)}</small></div></div></td>
+      <td><span class="what ${g}"><i>${ICON[a.action] || '•'}</i>${esc(a.what)}</span></td><td>${esc(a.detail)}</td><td class="ip">${esc(a.ip || '')}</td></tr>`;
+  }).join(''));
+  if (!LOG.offset && !r.rows.length) $('#lt').innerHTML = '<tr><td colspan="5" class="empty">Nothing found for these filters.</td></tr>';
+  LOG.offset += r.rows.length; $('#more').hidden = LOG.offset >= r.total;
+}
+$('#more button').addEventListener('click', () => loadLog(false));
+$$('#kinds .chip').forEach(c => c.addEventListener('click', () => { $$('#kinds .chip').forEach(x => x.classList.toggle('on', x === c)); LOG.kind = c.dataset.kind; loadLog(true); }));
+['#fUser', '#fFrom', '#fTo'].forEach(s => $(s).addEventListener('change', () => { $('#fQuick').value = ''; loadLog(true); }));
+$('#fQuick').addEventListener('change', () => { const v = $('#fQuick').value; const d = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); }; $('#fFrom').value = v === '' ? '' : d(+v); $('#fTo').value = v === '' ? '' : d(0); loadLog(true); });
+let qt; $('#fQ').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => loadLog(true), 300); });
+$('#fClear').addEventListener('click', () => { ['#fUser', '#fFrom', '#fTo', '#fQ', '#fQuick'].forEach(s => { $(s).value = ''; }); LOG.kind = ''; $$('#kinds .chip').forEach((x, i) => x.classList.toggle('on', i === 0)); loadLog(true); });
+
+/* ---------- GIS data and DC rates ---------- */
+let GIS = null, UPL = null;
+const RATE_COLS = ['Open plot: front / commercial', 'Open plot: non commercial', 'Open plot: adjoining streets', 'Shops: front', 'Shops: inside', 'Shops: basement', 'Flats: ground', 'Flats: 1st floor', 'Flats: 2nd floor'];
+const dcKey = a => /^Ward\s*\d+/i.test(a.name) ? ['w', a.name.replace(/\D/g, '')] : ['m', a.name.toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^kirani$/, 'kirrani').replace(/^tarkhakansi$/, 'tirkhakasi').replace(/part\d+$/, '')];
+async function loadGis() {
+  GIS = await api('api/admin/gis');
+  const L = { 0: 'major roads', 1: 'minor roads', 2: 'streets' };
+  $('#gisInfo').textContent = `${GIS.areas.length} wards / mouzas · ${GIS.areas.reduce((a, x) => a + x.parcels, 0).toLocaleString()} khasras · ` + GIS.lines.map(l => `${l.n} ${L[l.cls]}`).join(', ') + (GIS.gdal ? '' : ' · GDAL missing: uploads will not work');
+  $('#gAreas').innerHTML = GIS.areas.map(a => { const [k, key] = dcKey(a), has = GIS.dcKeys.includes(k + ':' + key);
+    return `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.kind)}</td><td>${a.parcels.toLocaleString()}</td><td>${a.roads}</td><td>${a.has_boundary ? '✓' : '–'}</td><td>${has ? '✓' : '<span class="hint">none</span>'}</td><td class="acts"><button class="btn small" type="button" data-dc="${esc(a.name)}">✎ DC rates</button></td></tr>`; }).join('');
+  $('#gHist').innerHTML = GIS.imports.map(i => `<tr><td style="white-space:nowrap">${new Date(i.t).toLocaleString('en-GB')}</td><td>${esc(i.by)}</td><td>${esc(i.what)}</td><td>${esc(i.note)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No updates yet. The data is the office data loaded on the first start.</td></tr>';
+  $('#gArea').innerHTML = GIS.areas.map(a => `<option>${esc(a.name)}</option>`).join('');
+}
+function fieldsOf() { const l = UPL.layers.find(x => x.name === $('#gLayer').value) || UPL.layers[0]; return l ? l.fields : []; }
+function fillFields() {
+  const f = fieldsOf(), opt = (blank) => `<option value="">${blank}</option>` + f.map(x => `<option>${esc(x)}</option>`).join('');
+  $$('.fsel').forEach(s => { s.innerHTML = opt('— none —'); });
+  const guess = (sel, re) => { const g = f.find(x => re.test(x)); if (g) $(sel).value = g; };
+  guess('#gKh', /khasra|kh_no|khno|parcel_?no|plot_?no|^no$/i); guess('#gName', /name|road/i); guess('#gRoadN', /road_?name|street_?name/i);
+  const l = UPL.layers.find(x => x.name === $('#gLayer').value); if (l) $('#gWhat').value = /line/i.test(l.geom) ? 'roads' : /boundary|ward|mouza/i.test(l.name) ? 'boundary' : 'parcels';
+  showWhat();
+}
+function showWhat() { const w = $('#gWhat').value; $$('.f-par').forEach(e => { e.hidden = w !== 'parcels'; }); $$('.f-road').forEach(e => { e.hidden = w !== 'roads'; }); $$('.f-area').forEach(e => { e.hidden = w === 'roads'; }); }
+$('#gWhat').addEventListener('change', showWhat); $('#gLayer').addEventListener('change', fillFields);
+function setGisFileLabel(f) {
+  $('#gFileName').textContent = f ? `${f.name} (${(f.size / 1e6).toFixed(2)} MB)` : 'Click or drag & drop a GIS file here';
+  $('#gFileHint').textContent = f ? 'Click "Read the file" to inspect layers in your browser' : 'Supports .zip (.gdb or .shp), .gpkg, .geojson, .kml — processed securely in your browser';
+}
+$('#gFile').addEventListener('change', () => setGisFileLabel($('#gFile').files[0]));
+$('#gDrop').addEventListener('dragover', e => { e.preventDefault(); $('#gDrop').classList.add('drag'); });
+$('#gDrop').addEventListener('dragleave', () => $('#gDrop').classList.remove('drag'));
+$('#gDrop').addEventListener('drop', e => {
+  e.preventDefault(); $('#gDrop').classList.remove('drag');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) { const dt = new DataTransfer(); dt.items.add(f); $('#gFile').files = dt.files; setGisFileLabel(f); }
+});
+function gisProg(pct, msg) {
+  const box = $('#gProgBox'), fill = $('#gProgFill'), m = $('#gMsg');
+  if (pct == null) { box.hidden = true; fill.style.width = '0%'; return; }
+  box.hidden = false; fill.style.width = Math.max(4, Math.min(100, pct)) + '%';
+  if (msg) { m.className = 'msg'; m.textContent = msg; }
+}
+$('#gUp').addEventListener('click', async e => {
+  e.preventDefault(); e.stopPropagation();
+  const f = $('#gFile').files[0], m = $('#gMsg'); if (!f) { m.className = 'msg bad'; m.textContent = 'Choose a file first.'; return; }
+  if (UPL && UPL.dispose) { try { UPL.dispose(); } catch (_) {} UPL = null; }
+  $('#gForm').hidden = true; $('#gUp').disabled = true;
+  try {
+    const j = await window.AdminGisWasm.inspectFile(f, gisProg);
+    if (!j.layers.length) throw new Error('No map layers found in this file.');
+    UPL = j; $('#gLayer').innerHTML = j.layers.map(l => `<option value="${esc(l.name)}">${esc(l.name)} · ${l.count} ${esc(l.geom)}</option>`).join('');
+    fillFields(); $('#gForm').hidden = false; m.className = 'msg ok'; m.textContent = `${j.layers.length} layer(s) found. Now match the fields below.`;
+  } catch (err) { m.className = 'msg bad'; m.textContent = err.message; }
+  finally { $('#gUp').disabled = false; setTimeout(() => gisProg(null), 600); }
+});
+$('#gForm').addEventListener('submit', async e => {
+  e.preventDefault(); const w = $('#gWhat').value, res = $('#gRes');
+  const opts = { layer: $('#gLayer').value, what: w, area: $('#gAreaF').value ? '' : $('#gArea').value, areaField: $('#gAreaF').value, khasraField: $('#gKh').value, roadField: $('#gRoadF').value, roadNameField: $('#gRoadN').value,
+    nameField: $('#gName').value, roadClass: $('#gCls').value, classField: $('#gClsF').value, updateBoundary: $('#gBnd').checked, replaceRoads: $('#gRepl').checked, allowNew: $('#gNew').checked };
+  if (w === 'parcels' && !opts.khasraField) { res.className = 'msg bad'; res.textContent = 'Choose the khasra number field.'; return; }
+  const where = w === 'roads' ? 'the road lines' : (opts.areaField ? 'every ward named in the field' : opts.area);
+  if (!confirm(`Update ${w === 'parcels' ? 'the khasras' : w === 'boundary' ? 'the boundary' : 'roads and streets'} of ${where}? Everyone sees the new data the next time they open the map.`)) return;
+  res.className = 'msg'; res.textContent = 'Converting in browser…'; $('#gApply').disabled = true;
+  try {
+    const payload = await window.AdminGisWasm.buildImportPayload(UPL, opts, (pct, msg) => { gisProg(pct); res.textContent = msg; });
+    const r = await api('api/admin/gis/apply', 'POST', payload);
+    res.className = 'msg ok'; res.textContent = 'Done: ' + r.note;
+    if (UPL && UPL.dispose) UPL.dispose();
+    $('#gForm').hidden = true; UPL = null; $('#gFile').value = ''; setGisFileLabel(null); loadGis();
+  } catch (err) { res.className = 'msg bad'; res.textContent = err.message; }
+  finally { $('#gApply').disabled = false; gisProg(null); }
+});
+let DC = null;
+function dcRow(l) { return `<tr><td><input value="${esc(l[0])}" placeholder="Road / street / area"></td>${RATE_COLS.map((_, i) => `<td><input type="number" min="0" step="1" value="${l[1] && l[1][i] != null ? l[1][i] : ''}"></td>`).join('')}<td><button class="x" type="button" data-dcdel title="Remove">✕</button></td></tr>`; }
+document.addEventListener('click', async e => {
+  const d = e.target.closest('[data-dc]');
+  if (d) {
+    const a = GIS.areas.find(x => x.name === d.dataset.dc), [k, key] = dcKey(a); DC = { k, key };
+    const t = await api(`api/admin/dc/${k}/${encodeURIComponent(key)}`);
+    $('#dcTitle').textContent = `DC rates · ${a.name}`; $('#dcC').value = t.c || '';
+    $('#dcHead').innerHTML = '<th>Location</th>' + RATE_COLS.map(c => `<th>${esc(c)}<br><span class="hint">Rs / sq ft</span></th>`).join('') + '<th></th>';
+    $('#dcBody').innerHTML = (t.l || []).map(dcRow).join(''); $('#dcMsg').textContent = ''; $('#dcDlg').showModal();
+  }
+  if (e.target.closest('[data-dcdel]')) e.target.closest('tr').remove();
+});
+$('#dcAdd').addEventListener('click', () => $('#dcBody').insertAdjacentHTML('beforeend', dcRow(['', []])));
+$('#dcForm').addEventListener('submit', async e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  e.preventDefault();
+  const l = $$('#dcBody tr').map(tr => { const i = [...tr.querySelectorAll('input')]; return [i[0].value.trim(), i.slice(1).map(x => x.value === '' ? null : +x.value)]; }).filter(r => r[0]);
+  try { await api(`api/admin/dc/${DC.k}/${encodeURIComponent(DC.key)}`, 'PUT', { c: $('#dcC').value, l }); $('#dcDlg').close(); toast('DC rates saved. The back page of new maps uses them.'); loadGis(); }
+  catch (err) { $('#dcMsg').textContent = err.message; }
+});
+
+function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; d.style.cssText = 'position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--header);color:#fff;padding:10px 18px;border-radius:10px;box-shadow:var(--shadow);z-index:99;font-weight:600'; document.body.appendChild(d); setTimeout(() => d.remove(), 3200); }
+load().catch(e => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p class="msg bad">${esc(e.message)}</p>`); });
+</script></body></html>

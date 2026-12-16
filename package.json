@@ -1,0 +1,24 @@
+{
+  "name": "lrmis-gis-map-portal-cloudflare",
+  "version": "2.0.0",
+  "description": "LRMIS-GIS Map Portal (BLRMIS, Board of Revenue Balochistan) on Cloudflare Workers, D1, and R2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "seed:build": "node scripts/build-seed.mjs",
+    "typecheck": "tsc --noEmit",
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "latest",
+    "@cloudflare/workers-types": "latest",
+    "cf": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}

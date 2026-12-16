@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · LRMIS-GIS Map Portal</title><link rel="icon" href="logo.png"><style>@import url("https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Nastaliq+Urdu&display=swap");
+:root{
+  --bg:#ebe3d5;--surface:#fffbf4;--surface-2:#f5eee2;--sunk:#e4d9c6;--ink:#1c2a2e;--muted:#5d6a69;--line:#d6cab6;--edge:#c2b196;
+  --primary:#0f6b7d;--primary-strong:#0b5664;--primary-soft:#d5ebee;--primary-edge:#07404b;--primary-top:#1a8597;
+  --header:#0c3a48;--header-2:#13566a;--header-ink:#f3f7f6;
+  --accent:#e3a53f;--accent-ink:#2a1700;--accent-soft:#f7e6c4;--accent-edge:#a8721c;--accent-top:#f6c766;
+  --danger:#b03a2e;--ok:#0b5664;--hi:rgba(255,255,255,.85);
+  --raise:inset 0 1px 0 var(--hi),0 2px 0 var(--edge),0 4px 10px rgba(30,40,40,.10);
+  --shadow:0 2px 5px rgba(30,40,40,.10),0 14px 34px rgba(30,40,40,.16);
+  --f-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-brand:"Bitter",Georgia,serif;--f-ur:"Noto Nastaliq Urdu",serif;
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:400 14.5px/1.5 var(--f-ui)}
+[hidden]{display:none!important}
+a{color:var(--primary)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* the killa grid, as in the app header */
+.grid-bg{background-color:var(--header);color:var(--header-ink);
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),
+  linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:110px 122px,110px 122px,22px 24.4px,22px 24.4px}
+.appbar{display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:3px solid var(--accent)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;text-decoration:none;color:inherit}
+.brand img{width:42px;height:42px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.brand h1{margin:0;font:700 19px/1.1 var(--f-brand)}.brand p{margin:2px 0 0;font-size:11.5px;opacity:.75}
+.appbar .sp{flex:1}
+.who{font-size:12.5px;opacity:.85;text-align:right;line-height:1.3}.who b{display:block;font-size:13.5px;opacity:1}
+/* buttons, raised like the app */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:7px;font:600 14px/1.2 var(--f-ui);cursor:pointer;white-space:nowrap;text-decoration:none;
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));color:var(--ink);border:1px solid var(--line);border-bottom-color:var(--edge);box-shadow:var(--raise);transition:transform .06s,box-shadow .06s,filter .15s}
+.btn:hover{filter:brightness(1.03);border-color:var(--edge)}.btn:active{transform:translateY(2px);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.btn.primary{background:linear-gradient(180deg,var(--primary-top),var(--primary) 55%,var(--primary-strong));border-color:var(--primary-edge);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 var(--primary-edge),0 6px 14px rgba(11,86,100,.25)}
+.btn.primary:hover{filter:brightness(1.07)}.btn.primary:active{transform:translateY(3px);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+.btn.accent{background:linear-gradient(180deg,var(--accent-top),var(--accent) 55%,#cd8a22);border-color:var(--accent-edge);color:var(--accent-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 var(--accent-edge),0 6px 14px rgba(168,114,28,.22)}
+.btn.small{padding:5px 11px;font-size:13px}.btn.danger{color:var(--danger)}
+.appbar .btn{background:rgba(255,255,255,.08);color:var(--header-ink);border:1px solid rgba(255,255,255,.22);box-shadow:none;text-shadow:none}
+.appbar .btn:hover{background:rgba(255,255,255,.16)}
+/* forms */
+label{display:block;font-weight:600;font-size:13px;margin:14px 0 5px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);box-shadow:inset 0 1px 2px rgba(30,40,40,.06)}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(15,107,125,.18)}
+.field{position:relative}.field input{padding-left:38px;padding-right:40px}.field>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.full{width:100%;margin-top:20px;padding:11px 16px;font-size:15px}
+.msg{margin-top:12px;font-size:13px;min-height:1.2em}.msg.bad{color:var(--danger)}.msg.ok{color:var(--ok)}
+.hint{font-size:12.5px;color:var(--muted)}
+/* sign-in style pages: the valley at dusk, with the form in the middle */
+.scene{min-height:100vh;display:grid;place-items:center;padding:28px 18px;background:#06222c url(bg.svg) center bottom/cover no-repeat;position:relative}
+.scene::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(6,34,44,.15),rgba(6,34,44,.55) 75%)}
+.card{position:relative;z-index:1;width:100%;max-width:410px;padding:30px 32px 26px;border-radius:20px;color:var(--ink);
+  background:rgba(255,251,244,.88);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 30px 80px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.6) inset;animation:rise .5s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card .seal{display:block;width:84px;height:84px;margin:-74px auto 10px;border-radius:50%;background:#fff;padding:4px;box-shadow:0 0 0 5px rgba(227,165,63,.9),0 12px 30px rgba(0,0,0,.35)}
+.card .org{text-align:center;font-weight:700;letter-spacing:.9px;font-size:11.5px;text-transform:uppercase;color:var(--primary-strong)}
+.card h1{text-align:center;font:700 25px/1.2 var(--f-brand);margin:4px 0 2px;color:var(--header)}
+.card .sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 6px}
+.card .rule{height:3px;width:56px;margin:12px auto 4px;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--accent))}
+.card h2{font:700 17px/1.2 var(--f-brand);margin:14px 0 0;color:var(--header);text-align:center}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);cursor:pointer;padding:6px;border-radius:6px}.pw-eye:hover{color:var(--primary)}
+.foot{margin-top:18px;font-size:12.5px;color:var(--muted);text-align:center}
+.legal{position:relative;z-index:1;margin-top:18px;text-align:center;color:rgba(255,255,255,.75);font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.wrapc{display:flex;flex-direction:column;align-items:center;width:100%;padding-top:60px}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+</style></head>
+<body><div class="scene"><div class="wrapc"><form class="card" id="f" autocomplete="on"><img class="seal" src="logo.png" alt="Board of Revenue Balochistan"><div class="org">Board of Revenue, Balochistan</div><h1>LRMIS-GIS Map Portal</h1><p class="sub">Land Revenue Management Information System</p><div class="rule"></div>
+<label for="u">User name</label><div class="field"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="u" name="username" autocomplete="username" required autofocus></div>
+<label for="p">Password</label><div class="field"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input id="p" name="password" type="password" autocomplete="current-password" required><button type="button" class="pw-eye" aria-label="Show password" data-eye><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<div class="hint" id="caps" hidden style="margin-top:4px;color:var(--accent-edge)">Caps Lock is on</div>
+<button class="btn primary full" type="submit">Sign in</button>
+<div class="msg bad" id="m" role="alert"></div>
+<div class="foot">Forgot your password? Ask the Admin to set a new one.</div>
+</form><div class="legal">Tehsil Quetta East · BLRMIS · For official use only</div></div></div>
+<script>
+document.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => { const i = b.parentElement.querySelector('input'); i.type = i.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', i.type === 'password' ? 'Show password' : 'Hide password'); }));
+p.addEventListener('keyup', e => { document.getElementById('caps').hidden = !e.getModifierState || !e.getModifierState('CapsLock'); });
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault(); const m = document.getElementById('m'), b = e.target.querySelector('button[type=submit]'); m.textContent = ''; b.disabled = true; b.textContent = 'Signing in…';
+  try {
+    const r = await fetch('api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u.value, password: p.value }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { m.textContent = j.error || 'Could not sign in.'; p.value = ''; p.focus(); b.disabled = false; b.textContent = 'Sign in'; return; }
+    const next = new URLSearchParams(location.search).get('next');
+    location.href = j.mustChange ? 'account?first=1' : (next && /^[a-z][a-z0-9?=&._\/-]*$/i.test(next) && !next.includes('//') ? next : './');
+  } catch (err) { m.textContent = 'Network error. Please try again.'; b.disabled = false; b.textContent = 'Sign in'; }
+});
+</script></body></html>
