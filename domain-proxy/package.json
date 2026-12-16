@@ -4,9 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "cf build",
     "deploy": "cf deploy --profile panixailab"
   },
   "devDependencies": {
-    "cf": "latest"
+    "@cloudflare/vite-plugin": "latest",
+    "@cloudflare/workers-types": "latest",
+    "cf": "latest",
+    "typescript": "latest",
+    "vite": "latest"
   }
 }
